@@ -382,7 +382,7 @@ def page_new() -> None:
         st.markdown("#### Что будет дальше")
         steps = [
             (":material/download:", "Загрузка", "видео и звук 16 кГц"),
-            (":material/graphic_eq:", "Речь", "faster-whisper, локально"),
+            (":material/graphic_eq:", "Речь", "faster-whisper или GigaAM-v4, локально"),
             (":material/gesture:", "Доска", "моменты, когда запись закончена"),
             (":material/function:", "Формулы", "кадр → LaTeX, с опорой на речь"),
             (":material/segment:", "Разделы", "по смене доски и связности речи"),

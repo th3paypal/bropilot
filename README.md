@@ -38,7 +38,7 @@ bropilot берёт запись лекции (ссылку на YouTube или 
 ```mermaid
 flowchart LR
     A[URL или файл] --> B[ingest<br/>видео и аудио]
-    B --> C[asr<br/>Whisper]
+    B --> C[asr<br/>Whisper / GigaAM-v4]
     C --> D[boards<br/>кадры доски]
     D --> E[board_reading<br/>кадр → LaTeX]
     E --> F[segmentation<br/>речь + доска]
@@ -49,7 +49,7 @@ flowchart LR
 | Стадия | Что делает |
 |---|---|
 | **ingest** | скачивает видео (yt-dlp) и извлекает звук 16 кГц |
-| **asr** | распознаёт речь faster-whisper, отбрасывает тишину и «зацикливания» |
+| **asr** | распознаёт речь faster-whisper или GigaAM-v4 RNN-T (RU), отбрасывает тишину и «зацикливания» |
 | **boards** | из кадра в секунду выбирает моменты, когда запись на доске закончена: сравнивает маски чернил *по направлению* — «дописали» или «стёрли» |
 | **board_reading** | мультимодальная модель переводит кадр в LaTeX, подглядывая в речь за то же время |
 | **segmentation** | делит лекцию на разделы по смене доски и провалам связности речи |
@@ -174,6 +174,7 @@ bropilot serve                                                 # веб-инте
 bropilot serve --port 8600 --background                        # фоном; остановить: --stop
 bropilot run "https://www.youtube.com/watch?v=..."             # полный проход
 bropilot --config cpu run lecture.mp4 asr.model=medium         # без видеокарты
+bropilot --config gigaam run lecture.mp4                       # GigaAM-v4 RNN-T (RU)
 bropilot run lecture.mp4 --until boards                        # только локальные стадии
 bropilot run lecture.mp4 vision.tau_erase=0.02 --force         # другой порог, пересчёт
 bropilot inspect lecture.mp4 --transcript
@@ -199,7 +200,8 @@ bropilot config --runs ~/lectures                              # где хран
 
 | Параметр | По умолчанию | Смысл |
 |---|---|---|
-| `asr.model` | `large-v3` (GPU) / `small` (профиль `cpu`) | размер Whisper |
+| `asr.backend` | `faster_whisper` (`gigaam` в профиле `gigaam`) | движок распознавания речи (`pip install -e ".[gigaam]"`, нужен `ffmpeg` в `PATH`) |
+| `asr.model` | `large-v3` (GPU) / `small` (профиль `cpu`) / `ai-sage/GigaAM-v4` (`gigaam`) | модель ASR |
 | `vision.tau_erase` | `0.010` | доля исчезнувших чернил, означающая «доску стёрли» |
 | `vision.tau_jump` | `0.060` | доля появившихся разом чернил — «новый слайд» |
 | `segmentation.w_visual` / `w_lexical` | `0.6` / `0.4` | вклад доски и речи в границы разделов |

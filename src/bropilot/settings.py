@@ -16,6 +16,7 @@ ASR_PROFILES: dict[str, tuple[str, list[str]]] = {
     "Быстро — Whisper small (CPU)": ("cpu", ["asr.model=small"]),
     "Точнее — Whisper medium (CPU)": ("cpu", ["asr.model=medium"]),
     "Максимум — Whisper large-v3 (GPU)": ("default", []),
+    "Русский — GigaAM-v4 RNN-T (RU)": ("gigaam", []),
 }
 MODELS = ["codex", "claude-sonnet-5", "claude-opus-5", "claude-haiku-4-5"]
 

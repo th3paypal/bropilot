@@ -1,0 +1,35 @@
+# GigaAM-v4 RNN-T (ai-sage/GigaAM-v4, revision=rnnt).
+# Dual-head Zapformer ASR (~238M params) with bundled Conformer VAD and
+# punctuation/capitalization (e2e head). Tuned for Russian and English lectures;
+# requires optional dependencies: `pip install -e ".[gigaam]"` and `ffmpeg` on PATH.
+backend: gigaam
+model: ai-sage/GigaAM-v4
+revision: rnnt
+head: e2e               # e2e (formatted + punctuation) | raw (lowercase, unformatted)
+language: ru
+device: auto            # auto | cuda | cpu | mps
+fp16_encoder: true      # applied on CUDA only; CPU/MPS stay float32
+trust_remote_code: true
+cache_dir: null         # null uses the shared Hugging Face cache
+
+# Long-form VAD segmentation using GigaAM's bundled Conformer VAD.
+fr_batch_size: 16
+vad_batch_size: 32
+merge_gap: 0.7
+pad: 0.2
+strict_limit_duration: 30.0
+vad_threshold: 0.5
+vad_neg_threshold: 0.35
+min_speech_duration: 0.1
+min_silence_duration: 0.1
+
+# Kept for parity with AsrStage filters. GigaAM does not emit logprobs, so empty
+# and repetition guards apply while logprob/no_speech thresholds are skipped.
+max_no_speech: 0.6
+min_avg_logprob: -1.0
+hard_min_logprob: null
+
+# Re-chunking of raw segments into phrase groups.
+group_pause: 1.2          # seconds of silence that always ends a group
+group_min_seconds: 12.0   # a sentence end only splits after this much material
+group_max_seconds: 45.0   # hard cap on group length
